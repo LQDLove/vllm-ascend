@@ -113,38 +113,8 @@ jobs:
             echo "has_matrix=true" >> "$GITHUB_OUTPUT"
           fi
 
-  build-image:
-    name: Build nightly-${{ matrix.target }} (${{ matrix.os }})
-    needs: setup-matrix
-    if: ${{ needs.setup-matrix.outputs.has_matrix == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.setup-matrix.outputs.matrix) }}
-    uses: ./.github/workflows/_schedule_nightly_pair_image_build.yaml
-    with:
-      target: ${{ matrix.target }}
-      os: ${{ matrix.os }}
-      soc: ${{ matrix.soc }}
-      dockerfile: ${{ matrix.dockerfile }}
-      suffix: ${{ matrix.suffix }}
-      vllm_ascend_branch: ${{ inputs.vllm_ascend_branch || 'main' }}
-      base_image_branch: ${{ inputs.vllm_ascend_branch || 'main' }}
-      source_ref: ${{ inputs.source_ref }}
-      # The standard nightly pipeline builds both architectures for every OS,
-      # keeping the fixed runner mapping (and therefore the build cache).
-      # publish is an explicit opt-out of the presmoke isolation: it reuses the
-      # standard repositories and the existing sync/build-info paths.
-      isolated_build: ${{ !inputs.publish && inputs.isolated_build }}
-      should_push: ${{ github.repository == 'vllm-project/vllm-ascend' }}
-      skip_base: ${{ inputs.skip_base || false }}
-      swr_registry: 'swr.cn-north-12.myhuaweicloud.com'
-    secrets:
-      SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
-      SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
-      SYNC_TOOLS_TOKEN: ${{ secrets.SYNC_TOOLS_TOKEN }}
-
   collect-build-info:
-    needs: [setup-matrix, build-image]
+    needs: [setup-matrix]
     permissions:
       actions: write
       contents: read
