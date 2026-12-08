@@ -25,7 +25,7 @@ run-name: >-
       ((inputs.request_id == 'daily' || startsWith(inputs.request_id, 'daily-')) &&
         'Nightly-A3 (Daily)' ||
         format('Nightly-A3 (PR) {0}', inputs.request_id)) ||
-      'Nightly-A3 (scheduled)' }
+      'Nightly-A3 (scheduled)' }}
 
 on:
   workflow_dispatch:
