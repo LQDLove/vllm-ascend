@@ -261,31 +261,12 @@ jobs:
           python3 -m pip install pyyaml -q
           python3 .github/workflows/scripts/resolve_nightly_tests.py --mode=matrix
 
-  build-image:
-    name: Build nightly-a3 image
-    if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.skip_build_image != 'true')
-    strategy:
-      matrix:
-        vllm_ascend_branch: >-
-          ${{ fromJSON(format('["{0}"]', inputs.vllm_ascend_branch)) }}
-    uses: ./.github/workflows/_nightly_image_build.yaml
-    with:
-      target: a3
-      vllm_ascend_branch: ${{ matrix.vllm_ascend_branch }}
-      should_push: ${{ github.repository == 'vllm-project/vllm-ascend' && github.event_name != 'pull_request' }}
-      soc: 'a3'
-    secrets:
-      SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
-      SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
-
   multi-node-tests:
     name: multi-node
-    needs: [setup-vars, parse-trigger, build-image]
+    needs: [setup-vars, parse-trigger]
     if: >-
       always() &&
-      needs.parse-trigger.outputs.run == 'true' &&
-      (needs.build-image.result == 'success' || needs.build-image.result == 'skipped')
+      needs.parse-trigger.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -339,11 +320,10 @@ jobs:
 
   double-node-tests:
     name: double-node
-    needs: [setup-vars, parse-trigger, build-image]
+    needs: [setup-vars, parse-trigger]
     if: >-
       always() &&
-      needs.parse-trigger.outputs.run == 'true' &&
-      (needs.build-image.result == 'success' || needs.build-image.result == 'skipped')
+      needs.parse-trigger.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -397,13 +377,12 @@ jobs:
 
   single-node-tests:
     name: single-node
-    needs: [setup-vars, parse-trigger, build-image]
+    needs: [setup-vars, parse-trigger]
     if: >-
       always() &&
       needs.parse-trigger.outputs.run == 'true' &&
       needs.setup-vars.result == 'success' &&
-      needs.setup-vars.outputs.single_node != '[]' &&
-      (needs.build-image.result == 'success' || needs.build-image.result == 'skipped')
+      needs.setup-vars.outputs.single_node != '[]'
     strategy:
       fail-fast: false
       max-parallel: 9
@@ -452,13 +431,12 @@ jobs:
 
   multi-card-tests:
     name: single-node
-    needs: [setup-vars, parse-trigger, build-image]
+    needs: [setup-vars, parse-trigger]
     if: >-
       always() &&
       needs.parse-trigger.outputs.run == 'true' &&
       needs.setup-vars.result == 'success' &&
-      needs.setup-vars.outputs.multi_card != '[]' &&
-      (needs.build-image.result == 'success' || needs.build-image.result == 'skipped')
+      needs.setup-vars.outputs.multi_card != '[]'
     strategy:
       fail-fast: false
       matrix:
